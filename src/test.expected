@@ -1,0 +1,9 @@
+src/test.adoc:1:1:Vale.Repetition:'CsR' is repeated!
+src/test.adoc:2:1:Vale.Repetition:'Csr' is repeated!
+src/test.adoc:2:1:riscv.CapitalizeCSR:The acronym CSR must always be capitalized.
+src/test.adoc:3:1:Vale.Spelling:Did you really mean 'Csr'?
+src/test.adoc:3:1:riscv.SpellingRV:Verify the word 'Csr'. It is not in the American English spelling dictionary used by Vale.
+src/test.adoc:3:1:riscv.CapitalizeCSR:The acronym CSR must always be capitalized.
+src/test.adoc:5:1:riscv.Abbreviations:Do not use periods in all-uppercase abbreviations such as 'I.B.M.'.
+src/test.adoc:5:1:riscv.FirstPersonGender:Do not use words such as "I" or "we", unless you are indeed speaking on behalf of all of RISC-V International.
+src/test.adoc:7:1:Vale.Spelling:Did you really mean 'Cacheability'?
