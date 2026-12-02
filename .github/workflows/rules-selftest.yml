@@ -1,0 +1,56 @@
+---
+# Tests the rules on the branch, not the released ones.
+#
+# vale-using-reusable.yml runs the shared workflow, which reads .vale.ini.
+# Its `vale sync` downloads the latest released riscv.zip and config.zip
+# over styles/, so a pull request that changes a rule is linted with the
+# old rule. This workflow uses .vale-selftest.ini, which syncs only the
+# AsciiDoc package, and compares Vale's findings on src/test.adoc with
+# src/test.expected. When a rule change is meant to change the findings,
+# regenerate the expected file with the command in the failure message.
+name: Rules self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  VALE_VERSION: 3.26.0
+
+jobs:
+  selftest:
+    name: Test local rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Asciidoctor
+        run: sudo apt-get install -y asciidoctor
+
+      - name: Install Vale
+        run: |
+          curl -sSfL "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" vale
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Sync AsciiDoc package only
+        run: vale --config=.vale-selftest.ini sync
+
+      - name: Check that styles/riscv is the branch's own
+        run: git diff --exit-code -- styles/
+
+      - name: Compare findings with src/test.expected
+        run: |
+          vale --config=.vale-selftest.ini --output=line --no-exit src/test.adoc > "$RUNNER_TEMP/actual.txt"
+          if ! diff -u src/test.expected "$RUNNER_TEMP/actual.txt"; then
+            echo "::error::Vale findings on src/test.adoc differ from src/test.expected (- expected, + actual)."
+            echo "If the change is intended, run:"
+            echo "  vale --config=.vale-selftest.ini sync"
+            echo "  vale --config=.vale-selftest.ini --output=line --no-exit src/test.adoc > src/test.expected"
+            exit 1
+          fi
