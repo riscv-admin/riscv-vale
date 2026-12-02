@@ -5,3 +5,5 @@ Csr
 I.B.M.
 
 Cacheability
+
+csr[11:0]
